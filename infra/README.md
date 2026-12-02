@@ -1,14 +1,16 @@
 # CI infrastructure
 
-Jenkins for the Buy-01 pipeline. Phase 1 runs it on the app VM (decision of 2026-11-12, see `docs/zone01/decisions.md`). In Phase 2 the controller moves to the CI VM with SonarQube and Nexus; the agent stays on the app VM, so only the agent `host` in `casc/jenkins.yaml` changes.
+Jenkins (mr-jenk) and SonarQube (safe-zone) for the Buy-01 pipeline. Both run on the app VM next to the live site (decisions of 2026-11-12 and 2026-11-26, see `docs/zone01/decisions.md`), so every container has a hard memory limit. If a CI VM is created later, the controller and SonarQube move there; the agent stays on the app VM, so only the agent `host` in `casc/jenkins.yaml` and `SONAR_HOST_URL` change.
 
 | Path | What |
 |---|---|
-| `docker-compose.yml` | The Jenkins controller, bound to `127.0.0.1:8090` |
+| `docker-compose.yml` | The Jenkins controller (`127.0.0.1:8090`), SonarQube (`127.0.0.1:9000`) and its Postgres database |
 | `jenkins/Dockerfile`, `jenkins/plugins.txt` | Controller image: pinned LTS on JDK 21 plus plugins |
 | `jenkins/casc/jenkins.yaml` | Every setting: security, agent, credentials, email, the job |
 | `jenkins/agents/node/Dockerfile` | Container for the frontend tests (Node 22 and Chromium, ARM64) |
+| `sonarqube/setup.sh` | One-time SonarQube setup through its API: access rules, projects, quality gate, `jenkins` user and token |
 | `proxy/jenkins.conf` | Host nginx site for `https://jenkins.buy-01.duckdns.org` |
+| `proxy/sonarqube.conf` | Host nginx site for `https://sonar.buy-01.duckdns.org` |
 | `../Jenkinsfile` | The pipeline. Flow and audit mapping in `docs/ci-pipeline.md` |
 | `../scripts/ci/` | Build images, deploy, smoke test, rollback target, image cleanup |
 

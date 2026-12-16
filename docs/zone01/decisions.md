@@ -33,6 +33,12 @@ Handoff from the planning chat of 2026-11-04. Read with plan.md and analysis.md.
 | Images built on the VM and kept locally (no registry until Nexus) | Rollback = compose up with the previous tag, read from the running container |
 | Email notifications (email-ext, Gmail app password) | No extra plugin or workspace setup, Slack would add both |
 | Removed the 4 contextLoads tests | They needed live Mongo, Kafka and Eureka, so verify could never pass in CI. Real unit tests replace them |
+| Phase 2: SonarQube Community Build + Postgres on the app VM, in infra/docker-compose.yml, capped at 2.3 GB + 256 MB (2026-11-26) | No second VM to run before the audits. Heaps cut to 384/512/384 MB; 1.9 GB was OOM-killed while processing the first backend report |
+| Two Sonar projects (buy-01-backend, buy-01-frontend), one gate | Maven scanner for the multi-module backend, @sonar/scan for Angular. Each part fails on its own gate |
+| Scanner waits for the gate (sonar.qualitygate.wait) instead of the Jenkins SonarQube plugin and a webhook | No plugin, no webhook from SonarQube to Jenkins. Plugin option: withSonarQubeEnv + waitForQualityGate |
+| Gate "Buy-01" = Sonar Clean as You Code conditions + overall security and reliability rating A | New code = since previous analysis (commit id as version). Overall conditions make existing bugs and vulnerabilities block until fixed |
+| Community Build analyzes every branch into the same project | Branch and PR analysis need a paid edition or a community plugin (gold-plating). The gate result still lands on each PR as the Jenkins check |
+| Scanners reach SonarQube through its public HTTPS URL | Same path from any machine, no port opened to the Docker networks |
 
 ## Infrastructure state
 - App VM: Oracle Cloud Ampere A1 (aarch64), 1 OCPU, 5.8 GB RAM, 4 GB swap added, 45 GB disk (27 GB free after cleanup).

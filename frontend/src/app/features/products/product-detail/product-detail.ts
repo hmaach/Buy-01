@@ -104,7 +104,7 @@ export class ProductDetail implements OnInit {
     this.productService.deleteProduct(this.id()).subscribe({
       next: () => {
         this.snackBar.open('Product deleted successfully', 'Close', { duration: 3000 });
-        this.router.navigate(['/products']);
+        void this.router.navigate(['/products']);
       },
       error: (error: any) => {
         this.snackBar.open(error?.message || 'Failed to delete product', 'Close', { duration: 3000 });
@@ -117,6 +117,6 @@ export class ProductDetail implements OnInit {
     return `${env.mediaUrl}/${id}`;
   }
   goToEdit(): void {
-    this.router.navigate([`products/${this.id()}/edit`]);
+    void this.router.navigate([`products/${this.id()}/edit`]);
   }
 }

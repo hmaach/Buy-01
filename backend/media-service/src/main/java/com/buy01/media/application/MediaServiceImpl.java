@@ -146,6 +146,10 @@ public class MediaServiceImpl implements MediaUseCase {
     }
 
     private String getExtension(String filename) {
+        // SonarQube bug (NullPointerException when invoking getExtension()): MultipartFile.getOriginalFilename()
+        if (filename == null) {
+            return "";
+        }
         int dotIndex = filename.lastIndexOf('.');
         return dotIndex > 0 ? filename.substring(dotIndex) : "";
     }

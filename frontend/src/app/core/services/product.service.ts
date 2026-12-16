@@ -32,7 +32,6 @@ export class ProductService {
         mainImage: actualIds[0],
         oldPrice: r.price + 20.4,
       }
-      product.thumbnails = product.thumbnails
       return product;
     }));
   }

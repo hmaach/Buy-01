@@ -85,7 +85,7 @@ export class ProductList implements OnInit, OnDestroy, AfterViewInit {
   }
 
   moreDetail(product: ProductListDto) {
-    this.router.navigate(['products', product.id]);
+    void this.router.navigate(['products', product.id]);
   }
 
   imageUrl(id: string) {

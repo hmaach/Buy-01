@@ -1,4 +1,4 @@
-# CI/CD pipeline (mr-jenk)
+# CI/CD pipeline (mr-jenk, safe-zone)
 
 The pipeline is the `Jenkinsfile` at the repo root. Jenkins itself is described in `infra/README.md`.
 
@@ -7,9 +7,13 @@ The pipeline is the `Jenkinsfile` at the repo root. Jenkins itself is described 
 ```mermaid
 flowchart TD
     P[git push to main, dev or a PR] -->|GitHub webhook| S[Jenkins multibranch job Buy-01]
-    S --> B["Backend: build and test<br/>maven container, mvn clean verify"]
-    B --> F["Frontend: test<br/>node + chromium container, ng test"]
-    F --> Q{main and DEPLOY?}
+    S --> B["Backend: build and test<br/>maven container, mvn clean verify + JaCoCo"]
+    B --> BA["Backend: code analysis<br/>sonar:sonar, waits for the quality gate"]
+    BA -- gate red --> E
+    BA --> F["Frontend: test<br/>node + chromium container, ng test + lcov"]
+    F --> FA["Frontend: code analysis<br/>@sonar/scan, waits for the quality gate"]
+    FA -- gate red --> E
+    FA --> Q{main and DEPLOY?}
     Q -- no --> E[Email]
     Q -- yes --> I["Build images<br/>buy01/*:commit-sha, arm64 checked"]
     I --> D["Deploy<br/>compose up --wait"]
@@ -20,6 +24,8 @@ flowchart TD
     R --> E
 ```
 
+- Both analyses run before any image is built. `sonar.qualitygate.wait=true` makes the scanner wait for SonarQube's verdict and exit 1 on a red gate, so the build fails, nothing is deployed, and GitHub shows a red `continuous-integration/jenkins/pr-merge` check that blocks the merge (ruleset on `main` and `dev`).
+- SonarQube Community Edition has no pull request decoration: the gate result reaches GitHub through the Jenkins check, not as a separate SonarQube check.
 - A failing test makes `mvn` or `ng test` exit non-zero, the stage fails and later stages are skipped. JUnit reports are published either way, so the failing test is visible in the Tests tab.
 - The rollback target is read from the running `api-gateway` container before the deploy: whatever was live is what comes back. Images of the last 3 tags stay on disk for this.
 - The build result stays FAILURE after a successful rollback: the commit did not make it to production, and the email says the previous tag is live again.

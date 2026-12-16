@@ -39,6 +39,7 @@ Handoff from the planning chat of 2026-11-04. Read with plan.md and analysis.md.
 | Gate "Buy-01" = Sonar Clean as You Code conditions + overall security and reliability rating A | New code = since previous analysis (commit id as version). Overall conditions make existing bugs and vulnerabilities block until fixed |
 | Community Build analyzes every branch into the same project | Branch and PR analysis need a paid edition or a community plugin (gold-plating). The gate result still lands on each PR as the Jenkins check |
 | Scanners reach SonarQube through its public HTTPS URL | Same path from any machine, no port opened to the Docker networks |
+| Gate enforces overall coverage >= 10% instead of 80% on new code | Subject asks for a coverage threshold, not a value; unit tests are not required for safe-zone |
 
 ## Infrastructure state
 - App VM: Oracle Cloud Ampere A1 (aarch64), 1 OCPU, 5.8 GB RAM, 4 GB swap added, 45 GB disk (27 GB free after cleanup).

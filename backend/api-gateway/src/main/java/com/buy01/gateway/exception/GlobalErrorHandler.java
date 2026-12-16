@@ -81,7 +81,8 @@ public class GlobalErrorHandler implements ErrorWebExceptionHandler {
         StringBuilder sb = new StringBuilder();
         sb.append("{");
         sb.append("\"detail\":\"").append(escapeJson(problemDetail.getDetail())).append("\",");
-        sb.append("\"instance\":\"").append(escapeJson(problemDetail.getInstance() != null ? problemDetail.getInstance().toString() : "")).append("\",");
+        URI instance = problemDetail.getInstance();
+        sb.append("\"instance\":\"").append(escapeJson(instance != null ? instance.toString() : "")).append("\",");
         sb.append("\"status\":").append(problemDetail.getStatus()).append(",");
         sb.append("\"title\":\"").append(escapeJson(problemDetail.getTitle())).append("\"");
         sb.append("}");

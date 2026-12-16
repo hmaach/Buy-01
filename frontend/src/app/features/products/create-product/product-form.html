@@ -43,8 +43,8 @@
       <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-content">
 
         <div class="form-group">
-          <label>Product Name</label>
-          <input type="text" formControlName="name" placeholder="Enter product name" maxlength="100" />
+          <label for="product-name">Product Name</label>
+          <input id="product-name" type="text" formControlName="name" placeholder="Enter product name" maxlength="100" />
           @if (name?.touched && name?.hasError('required')) {
           <div class="error">Product name is required</div>
           }
@@ -54,8 +54,8 @@
         </div>
 
         <div class="form-group">
-          <label>Description</label>
-          <textarea formControlName="description" rows="6" maxlength="500"></textarea>
+          <label for="product-description">Description</label>
+          <textarea id="product-description" formControlName="description" rows="6" maxlength="500"></textarea>
           @if (description?.touched && description?.hasError('required')) {
           <div class="error">Description is required</div>
           }
@@ -66,10 +66,10 @@
 
         <div class="form-row">
           <div class="form-group half">
-            <label>Price (USD)</label>
+            <label for="product-price">Price (USD)</label>
             <div class="input-prefix">
               <span class="prefix">$</span>
-              <input type="number" formControlName="price" step="0.01" min="0" />
+              <input id="product-price" type="number" formControlName="price" step="0.01" min="0" />
             </div>
             @if (price?.touched && price?.hasError('required')) {
             <div class="error">Price is required</div>
@@ -80,8 +80,8 @@
           </div>
 
           <div class="form-group half">
-            <label>Quantity</label>
-            <input type="number" formControlName="quantity" min="0" />
+            <label for="product-quantity">Quantity</label>
+            <input id="product-quantity" type="number" formControlName="quantity" min="0" />
             @if (quantity?.touched && quantity?.hasError('required')) {
             <div class="error">Quantity is required</div>
             }
@@ -144,11 +144,11 @@
         (drop)="onMainImageDrop($event)">
         <div class="upload-content">
           <span class="material-symbols-outlined upload-icon">cloud_upload</span>
-          <h3>Drop files here or click to upload primary image</h3>
+          <h3><label for="main-image-upload">Drop files here or click to upload primary image</label></h3>
           <p class="small">Max 2MB per image · jpg, png, webp, gif</p>
         </div>
 
-        <input type="file" class="file-input" accept="image/*" (change)="onMainImageSelected($event)" />
+        <input id="main-image-upload" type="file" class="file-input" accept="image/*" (change)="onMainImageSelected($event)" />
       </div>
 
     </div>

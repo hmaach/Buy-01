@@ -209,7 +209,7 @@ export class ProductForm {
       next: (resp) => {
         this.okMessage.set(this.isEditMode() ? 'Product updated successfully' : 'Product created successfully');
         this.isLoading.set(false);
-        this.router.navigate(['/products', resp.id || this.productId()]);
+        void this.router.navigate(['/products', resp.id || this.productId()]);
       },
       error: (err) => {
         this.errorMessage.set(err.error?.detail || 'Operation failed');

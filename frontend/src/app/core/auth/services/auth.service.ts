@@ -117,7 +117,7 @@ export class AuthService {
 
     return this.http.post<AuthResponse>(`/users/auth/register`, formData).pipe(
       tap(() => {
-        this.router.navigateByUrl('/login', { state: { email: request.email } });
+        void this.router.navigateByUrl('/login', { state: { email: request.email } });
       }),
       catchError((error) => {
         console.error('Registration error:', error);
@@ -134,7 +134,7 @@ export class AuthService {
 
   logout(): void {
     this.clearAuth();
-    this.router.navigate(['/login']);
+    void this.router.navigate(['/login']);
   }
 
   private clearAuth(): void {

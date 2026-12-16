@@ -32,7 +32,7 @@ export const errorInterceptor: HttpInterceptorFn = (
             console.log('[HTTP] Unauthorized - Invalid or expired token - logging out');
             localStorage.removeItem('auth_token');
             localStorage.removeItem('auth_expires_at');
-            router.navigate(['/login']);
+            void router.navigate(['/login']);
           }
         }
 
@@ -41,7 +41,7 @@ export const errorInterceptor: HttpInterceptorFn = (
           console.log('[HTTP] Too Many Requests - logging out');
           localStorage.removeItem('auth_token');
           localStorage.removeItem('auth_expires_at');
-          router.navigate(['/login']);
+          void router.navigate(['/login']);
         }
       }
 
@@ -50,7 +50,7 @@ export const errorInterceptor: HttpInterceptorFn = (
         console.log('[HTTP] User not found (404 /me) - logging out');
         localStorage.removeItem('auth_token');
         localStorage.removeItem('auth_expires_at');
-        router.navigate(['/login']);
+        void router.navigate(['/login']);
       }
 
       // Legacy handling for non-ProblemDetail responses
@@ -58,7 +58,7 @@ export const errorInterceptor: HttpInterceptorFn = (
         console.log('[HTTP] Unauthorized - redirecting to login');
         localStorage.removeItem('auth_token');
         localStorage.removeItem('auth_expires_at');
-        router.navigate(['/login']);
+        void router.navigate(['/login']);
       }
 
       return throwError(() => error);

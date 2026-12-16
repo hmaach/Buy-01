@@ -8,7 +8,7 @@
 #   1. replaces the default admin/admin password
 #   2. forces login for everything and makes new projects private
 #   3. creates the two projects analyzed by the pipeline
-#   4. creates the "Buy-01" quality gate and makes it the default
+#   4. creates the "Buy-01" quality gate (no bug, no vulnerability, coverage floor 10%) and makes it the default
 #   5. creates a "jenkins" user that can only run analyses on those two projects, and prints its token
 #
 # Safe to run again: steps that already happened print "skipped" and the script goes on.
@@ -59,14 +59,22 @@ api projects/create -d project=buy-01-frontend --data-urlencode "name=Buy-01 fro
 
 echo "4. Quality gate"
 # A new gate starts with Sonar's "Clean as You Code" conditions, all on new code:
-#   no new issue at all, every new security hotspot reviewed, new code 80% covered, at most 3% duplicated,
-#   and ratings A for reliability, security and maintainability.
+#   no new issue, every new security hotspot reviewed, at most 3% duplicated,
+#   ratings A for reliability, security and maintainability, and new code 80% covered.
 # New code means "everything since the previous analysis": the Jenkinsfile sends the commit id as the
 # project version, and the default new code definition is "previous version".
 api qualitygates/create --data-urlencode "name=${GATE}"
 # Added on the whole code base: an existing vulnerability or bug blocks every build until it is fixed.
 api qualitygates/create_condition --data-urlencode "gateName=${GATE}" -d metric=security_rating -d op=GT -d error=1
 api qualitygates/create_condition --data-urlencode "gateName=${GATE}" -d metric=reliability_rating -d op=GT -d error=1
+# Coverage: a floor on the whole code base instead of 80% on new code. The subject asks for a coverage
+# threshold without a value, and unit tests are not required, so 80% on every change would block normal PRs.
+api qualitygates/create_condition --data-urlencode "gateName=${GATE}" -d metric=coverage -d op=LT -d error=10
+NEW_COVERAGE_ID=$(curl -s -u "admin:${ADMIN_PASSWORD}" "${SONAR_URL}/api/qualitygates/show?name=${GATE}" \
+  | grep -o '"id":"[^"]*","metric":"new_coverage"' | cut -d'"' -f4)
+if [ -n "$NEW_COVERAGE_ID" ]; then
+  api qualitygates/delete_condition -d "id=${NEW_COVERAGE_ID}"
+fi
 api qualitygates/set_as_default --data-urlencode "name=${GATE}"
 
 echo "5. Jenkins user"

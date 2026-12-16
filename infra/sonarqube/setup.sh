@@ -31,7 +31,7 @@ api() {
   if [ "$code" -lt 300 ]; then
     echo "ok       ${path}"
   else
-    echo "skipped  ${path}: ${body}"
+    echo "skipped  ${path}: HTTP ${code} ${body}"
   fi
 }
 
@@ -41,6 +41,12 @@ curl -s -o /dev/null -w "   change_password: HTTP %{http_code} (401 means it was
   --data-urlencode "login=admin" \
   --data-urlencode "previousPassword=admin" \
   --data-urlencode "password=${ADMIN_PASSWORD}"
+
+# Stop here if the password is wrong: every call below would fail with an empty 401.
+if ! curl -s -u "admin:${ADMIN_PASSWORD}" "${SONAR_URL}/api/users/current" | grep -q '"isLoggedIn":true'; then
+  echo "Login as admin failed: wrong password, or the admin account was renamed. Nothing was changed."
+  exit 1
+fi
 
 echo "2. Access"
 # Nothing is visible without logging in, not even the list of projects.

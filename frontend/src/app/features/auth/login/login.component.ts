@@ -89,7 +89,7 @@ export class LoginComponent {
         next: (user) => {
           this.snackBar.open('Login successful!', 'Close', { duration: 3000 });
           setTimeout(() => {
-            this.router.navigate(['/']);
+            void this.router.navigate(['/']);
           }, 100);
         },
         error: (error) => {

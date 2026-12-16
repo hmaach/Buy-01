@@ -40,6 +40,7 @@
           }
           <input
             #fileInput
+            id="avatar-upload"
             type="file"
             accept="image/jpeg,image/png,image/gif,image/webp"
             (change)="onAvatarSelected($event)"
@@ -49,17 +50,17 @@
         @if (avatarError()) {
           <mat-error class="avatar-error">{{ avatarError() }}</mat-error>
         }
-        <p class="avatar-hint">Click to upload a new profile photo (max 2MB)</p>
+        <p class="avatar-hint"><label for="avatar-upload">Click to upload a new profile photo (max 2MB)</label></p>
       </div>
 
       <!-- Name field -->
       <div class="field-group">
-        <label class="field-label">
+        <label class="field-label" for="profile-name">
           <lucide-angular [img]="User" [size]="14"></lucide-angular>
           Full Name
         </label>
         <mat-form-field appearance="outline" class="full-width">
-          <input matInput formControlName="name" placeholder="Your full name" />
+          <input matInput id="profile-name" formControlName="name" placeholder="Your full name" />
           @if (profileForm.get('name')?.hasError('required')) {
             <mat-error>Name is required</mat-error>
           }
@@ -71,12 +72,12 @@
 
       <!-- Email field (read-only) -->
       <div class="field-group">
-        <label class="field-label">
+        <label class="field-label" for="profile-email">
           <lucide-angular [img]="Mail" [size]="14"></lucide-angular>
           Email Address
         </label>
         <mat-form-field appearance="outline" class="full-width">
-          <input matInput formControlName="email" />
+          <input matInput id="profile-email" formControlName="email" />
           @if (profileForm.get('email')?.hasError('required')) {
             <mat-error>Email is required</mat-error>
           }
